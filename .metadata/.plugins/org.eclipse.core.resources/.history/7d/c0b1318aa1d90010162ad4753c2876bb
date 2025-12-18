@@ -1,0 +1,36 @@
+package com.glassshop.ai.service;
+
+import java.util.List;
+
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.stereotype.Service;
+
+import com.glassshop.ai.entity.Stock;
+import com.glassshop.ai.repository.StockRepository;
+
+@Service
+public class StockService {
+
+	 @Autowired
+	    private StockRepository stockRepository;
+
+	    public String getLowStockData() {
+	        List<Stock> stocks = stockRepository.findLowStock();
+
+	        if (stocks.isEmpty()) {
+	            return "No glass is currently low in stock.";
+	        }
+
+	        StringBuilder sb = new StringBuilder();
+	        for (Stock s : stocks) {
+	            sb.append("Glass Type: ")
+	              .append(s.getGlass().getType())
+	              .append(", Thickness: ")
+	              .append(s.getGlass().getThickness())
+	              .append("mm, Available: ")
+	              .append(s.getQuantity())
+	              .append("\n");
+	        }
+	        return sb.toString();
+	    }
+}

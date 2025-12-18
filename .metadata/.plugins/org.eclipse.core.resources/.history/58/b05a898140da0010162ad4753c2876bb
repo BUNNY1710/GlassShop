@@ -1,0 +1,74 @@
+package com.glassshop.ai.service;
+
+import java.util.List;
+
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.stereotype.Service;
+
+import com.glassshop.ai.entity.Stock;
+import com.glassshop.ai.repository.StockRepository;
+
+@Service
+public class StockService {
+
+	 @Autowired
+	    private StockRepository stockRepository;
+
+	    public String getLowStockData() {
+	        List<Stock> stocks = stockRepository.findLowStock();
+
+	        if (stocks.isEmpty()) {
+	            return "No glass is currently low in stock.";
+	        }
+
+	        StringBuilder sb = new StringBuilder();
+	        for (Stock s : stocks) {
+	            sb.append("Glass Type: ")
+	              .append(s.getGlass().getType())
+	              .append(", Thickness: ")
+	              .append(s.getGlass().getThickness())
+	              .append("mm, Available: ")
+	              .append(s.getQuantity())
+	              .append("\n");
+	        }
+	        return sb.toString();
+	    }
+	    
+	    
+	    public String getAvailableStock(String glassType) {
+
+	        if (glassType == null || glassType.isEmpty()) {
+	            return "Please select a glass type.";
+	        }
+
+	        List<Stock> stocks =
+	                stockRepository.findByGlass_Type(glassType);
+
+	        if (stocks.isEmpty()) {
+	            return "No stock available for glass type: " + glassType;
+	        }
+
+	        StringBuilder sb = new StringBuilder(
+	                "✅ Available stock for " + glassType + " glass:\n");
+
+	        for (Stock s : stocks) {
+	            sb.append("Glass Type: ")
+	              .append(s.getGlass().getType())
+	              .append(", Thickness: ")
+	              .append(s.getGlass().getThickness())
+	              .append("mm, Available: ")
+	              .append(s.getQuantity())
+	              .append("\n");
+	        }
+
+	        return sb.toString();
+	    }
+	    
+	    
+	    
+	    public String getOverStockData() {
+
+	        // For now, simple logic (later connect DB)
+	        return "Overstocked glass items are available. Consider reducing orders.";
+	    }
+}
